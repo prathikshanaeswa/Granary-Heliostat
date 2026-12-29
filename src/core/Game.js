@@ -35,8 +35,10 @@ export class Game {
       if (event.key === "p" || event.key === "P" || event.key === "Escape") {
         if (this.state === "playing") {
           this.state = "paused";
+          document.getElementById("modal-pause")?.classList.remove("hidden");
         } else if (this.state === "paused") {
           this.state = "playing";
+          document.getElementById("modal-pause")?.classList.add("hidden");
         }
       }
     });
@@ -59,8 +61,26 @@ export class Game {
 
     document.getElementById("btn-hud-menu")?.addEventListener("click", () => {
       this.state = "menu";
+      hideModal("modal-pause");
       hideModal("modal-complete");
       hideModal("modal-failed");
+      mainMenu?.classList.remove("hidden");
+    });
+
+    document.getElementById("btn-resume")?.addEventListener("click", () => {
+      hideModal("modal-pause");
+      this.state = "playing";
+    });
+
+    document.getElementById("btn-pause-restart")?.addEventListener("click", () => {
+      hideModal("modal-pause");
+      this.loadLevel(this.currentLevel);
+      this.state = "playing";
+    });
+
+    document.getElementById("btn-pause-menu")?.addEventListener("click", () => {
+      hideModal("modal-pause");
+      this.state = "menu";
       mainMenu?.classList.remove("hidden");
     });
 
