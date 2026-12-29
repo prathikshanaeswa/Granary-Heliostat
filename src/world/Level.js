@@ -5,42 +5,60 @@ import { Collector } from "../entities/Collector.js";
 import { AugerHopper } from "../entities/AugerHopper.js";
 
 export class Level {
-  constructor(width, height) {
+  constructor(width, height, levelNumber = 1) {
     this.width = width;
     this.height = height;
+    this.levelNumber = levelNumber;
     this.tileMap = new TileMap(48);
 
-    this.heliostats = [
-      { x: 360, y: 120, angle: 0.78, length: 44 },
-      { x: 360, y: 312, angle: -0.78, length: 44 },
-      { x: 648, y: 312, angle: -2.35, length: 44 },
-    ];
-
-    this.collectors = [
-      new Collector(
-        [
-          { x: 460, y: 168 },
-          { x: 680, y: 168 },
-        ],
-        65
-      ),
-      new Collector(
-        [
-          { x: 504, y: 360 },
-          { x: 696, y: 360 },
-          { x: 696, y: 408 },
-          { x: 504, y: 408 },
-        ],
-        55
-      ),
-    ];
+    if (levelNumber === 1) {
+      // Simple Tutorial: 2 mirrors, 1 slow moving collector, no auger hazards
+      this.heliostats = [
+        { x: 312, y: 120, angle: 0.55, length: 48 },
+        { x: 312, y: 312, angle: -0.78, length: 48 },
+      ];
+      this.collectors = [
+        new Collector(
+          [
+            { x: 480, y: 312 },
+            { x: 672, y: 312 },
+          ],
+          45
+        ),
+      ];
+      this.augers = [];
+    } else {
+      this.heliostats = [
+        { x: 360, y: 120, angle: 0.78, length: 44 },
+        { x: 360, y: 312, angle: -0.78, length: 44 },
+        { x: 648, y: 312, angle: -2.35, length: 44 },
+      ];
+      this.collectors = [
+        new Collector(
+          [
+            { x: 460, y: 168 },
+            { x: 680, y: 168 },
+          ],
+          65
+        ),
+        new Collector(
+          [
+            { x: 504, y: 360 },
+            { x: 696, y: 360 },
+            { x: 696, y: 408 },
+            { x: 504, y: 408 },
+          ],
+          55
+        ),
+      ];
+      this.augers = [
+        new AugerHopper(264, 264, 20, 2.2, 2.0, 0),
+        new AugerHopper(552, 264, 20, 2.2, 2.0, 1.8),
+        new AugerHopper(408, 408, 20, 2.0, 2.2, 0.9),
+      ];
+    }
 
     this.sunlight = new SunlightSystem(120, 120, 0, 6);
-    this.augers = [
-      new AugerHopper(264, 264, 20, 2.2, 2.0, 0),
-      new AugerHopper(552, 264, 20, 2.2, 2.0, 1.8),
-      new AugerHopper(408, 408, 20, 2.0, 2.2, 0.9),
-    ];
     this.activeMirror = null;
     this.draggedMirror = null;
     this.hoveredItem = null;
@@ -108,6 +126,23 @@ export class Level {
 
     this._drawRipples(ctx);
     this._drawInteractionTooltip(ctx);
+    if (this.levelNumber === 1) {
+      this._drawTutorialHint(ctx);
+    }
+  }
+
+  _drawTutorialHint(ctx) {
+    const text = this._alignmentAwarded
+      ? "Collector Powered! +8 Steps Refunded"
+      : "Tutorial: Rotate mirrors (Q/E or Drag) to bounce sunlight onto the moving collector";
+    ctx.save();
+    ctx.font = "500 12px 'Plus Jakarta Sans', system-ui, sans-serif";
+    ctx.textAlign = "center";
+    ctx.fillStyle = "rgba(17, 13, 9, 0.78)";
+    ctx.fillRect(this.width / 2 - 270, this.height - 34, 540, 24);
+    ctx.fillStyle = this._alignmentAwarded ? "#fff4cc" : "#e8b84b";
+    ctx.fillText(text, this.width / 2, this.height - 18);
+    ctx.restore();
   }
 
   _spawnRipple(x, y) {
