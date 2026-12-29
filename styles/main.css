@@ -126,7 +126,8 @@ body {
   max-height: 100%;
   aspect-ratio: 16 / 9;
   background-color: #16120e;
-  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.7);
+  border-radius: 6px;
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.78), 0 0 0 1px rgba(232, 184, 75, 0.12);
 }
 
 /* Overlays & Modals */
@@ -207,7 +208,16 @@ button {
   font-family: inherit;
   cursor: pointer;
   border: none;
-  transition: transform 0.16s ease, box-shadow 0.2s ease, background-color 0.2s ease, border-color 0.2s ease;
+  transition: transform 0.14s ease, box-shadow 0.2s ease, background-color 0.2s ease, border-color 0.2s ease;
+}
+
+button:focus-visible {
+  outline: 2px solid var(--accent-gold-bright);
+  outline-offset: 2px;
+}
+
+button:active:not(:disabled) {
+  transform: translateY(0) scale(0.98);
 }
 
 .btn-primary {
