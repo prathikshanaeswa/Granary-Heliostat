@@ -30,10 +30,10 @@ export class Level {
     } else {
       // Level 2: Split lanes, 4 mirrors, dual faster collectors, tighter timing
       this.heliostats = [
-        { x: 432, y: 120, angle: 0.78, length: 42 },
-        { x: 432, y: 384, angle: -0.78, length: 42 },
-        { x: 720, y: 168, angle: 2.35, length: 42 },
-        { x: 720, y: 384, angle: -2.35, length: 42 },
+        { x: 432, y: 120, angle: 0.78, length: 44 },
+        { x: 432, y: 384, angle: -0.78, length: 44 },
+        { x: 720, y: 120, angle: 2.35, length: 44 },
+        { x: 720, y: 384, angle: -2.35, length: 44 },
       ];
       this.collectors = [
         new Collector(
@@ -135,9 +135,30 @@ export class Level {
 
     this._drawRipples(ctx);
     this._drawInteractionTooltip(ctx);
+    if (this.winHoldTimer > 0 && !this.isComplete) {
+      this._drawHoldProgress(ctx);
+    }
     if (this.levelNumber === 1) {
       this._drawTutorialHint(ctx);
     }
+  }
+
+  _drawHoldProgress(ctx) {
+    const pct = Math.min(1, this.winHoldTimer / this.requiredHoldDuration);
+    const barW = 200;
+    const barH = 10;
+    const bx = (this.width - barW) / 2;
+    const by = 14;
+
+    ctx.save();
+    ctx.fillStyle = "rgba(17, 13, 9, 0.82)";
+    ctx.fillRect(bx - 4, by - 4, barW + 8, barH + 8);
+    ctx.fillStyle = "#e8b84b";
+    ctx.fillRect(bx, by, barW * pct, barH);
+    ctx.strokeStyle = "#fff4cc";
+    ctx.lineWidth = 1;
+    ctx.strokeRect(bx, by, barW, barH);
+    ctx.restore();
   }
 
   _drawTutorialHint(ctx) {
