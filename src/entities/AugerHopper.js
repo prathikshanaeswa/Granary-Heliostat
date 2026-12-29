@@ -8,17 +8,26 @@ export class AugerHopper extends Entity {
     this.cycleLength = activeDuration + inactiveDuration;
     this.timer = phaseOffset % this.cycleLength;
     this.spinAngle = 0;
+    this.jamTimer = 0;
   }
 
   get isActive() {
-    return this.timer < this.activeDuration;
+    return this.jamTimer <= 0 && this.timer < this.activeDuration;
   }
 
   get isWarning() {
-    return !this.isActive && this.cycleLength - this.timer <= 0.45;
+    return this.jamTimer <= 0 && !this.isActive && this.cycleLength - this.timer <= 0.45;
+  }
+
+  jam(duration = 2.5) {
+    this.jamTimer = duration;
   }
 
   update(dt) {
+    if (this.jamTimer > 0) {
+      this.jamTimer = Math.max(0, this.jamTimer - dt);
+      return;
+    }
     this.timer = (this.timer + dt) % this.cycleLength;
     if (this.isActive) {
       this.spinAngle += 9 * dt;

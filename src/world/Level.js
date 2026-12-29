@@ -43,6 +43,8 @@ export class Level {
     ];
     this.activeMirror = null;
     this.draggedMirror = null;
+    this.hoveredItem = null;
+    this.feedbackRipples = [];
     this._alignmentAwarded = false;
   }
 
@@ -103,6 +105,61 @@ export class Level {
     for (const c of this.collectors) {
       c.draw(ctx);
     }
+
+    this._drawRipples(ctx);
+    this._drawInteractionTooltip(ctx);
+  }
+
+  _spawnRipple(x, y) {
+    this.feedbackRipples.push({ x, y, radius: 10, alpha: 0.85 });
+  }
+
+  _drawRipples(ctx) {
+    for (let i = this.feedbackRipples.length - 1; i >= 0; i--) {
+      const r = this.feedbackRipples[i];
+      r.radius += 55 * 0.016;
+      r.alpha -= 0.03;
+      if (r.alpha <= 0) {
+        this.feedbackRipples.splice(i, 1);
+        continue;
+      }
+      ctx.save();
+      ctx.strokeStyle = `rgba(247, 215, 124, ${r.alpha.toFixed(2)})`;
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.arc(r.x, r.y, r.radius, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.restore();
+    }
+  }
+
+  _drawInteractionTooltip(ctx) {
+    const target = this.hoveredItem || (this.activeMirror ? { obj: this.activeMirror, label: "Q / E or Drag: Rotate" } : null);
+    if (!target) return;
+
+    const { x, y } = target.obj;
+    ctx.save();
+    ctx.font = "600 11px 'Plus Jakarta Sans', system-ui, sans-serif";
+    const textW = ctx.measureText(target.label).width;
+    const padX = 8;
+    const boxW = textW + padX * 2;
+    const boxH = 22;
+    const bx = Math.max(8, Math.min(this.width - boxW - 8, x - boxW / 2));
+    const by = Math.max(8, y - 42);
+
+    ctx.fillStyle = "rgba(17, 13, 9, 0.88)";
+    ctx.strokeStyle = "rgba(232, 184, 75, 0.6)";
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.roundRect(bx, by, boxW, boxH, 6);
+    ctx.fill();
+    ctx.stroke();
+
+    ctx.fillStyle = "#f7d77c";
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.fillText(target.label, bx + boxW / 2, by + boxH / 2);
+    ctx.restore();
   }
 
   _handleMirrorInteraction(dt, input, player) {
@@ -122,20 +179,60 @@ export class Level {
       if (input.isDown("e")) this.activeMirror.angle += rotSpeed * dt;
     }
 
+    // Hover detection for mirrors, augers, and collectors
+    this.hoveredItem = null;
+    const px = input.pointer.x;
+    const py = input.pointer.y;
+
+    for (const mirror of this.heliostats) {
+      if (Math.hypot(px - mirror.x, py - mirror.y) < 30) {
+        this.hoveredItem = { obj: mirror, label: "Drag / Q·E: Rotate Mirror" };
+        break;
+      }
+    }
+    if (!this.hoveredItem) {
+      for (const auger of this.augers) {
+        if (Math.hypot(px - auger.x, py - auger.y) < auger.radius + 10) {
+          this.hoveredItem = { obj: auger, label: auger.jamTimer > 0 ? "Auger Jammed" : "Click / F: Jam Auger" };
+          break;
+        }
+      }
+    }
+
+    // Update cursor feedback
+    input.canvas.style.cursor = this.draggedMirror ? "grabbing" : this.hoveredItem ? "pointer" : "default";
+
+    // Keyboard 'F' to jam nearby auger
+    if (input.isDown("f")) {
+      for (const auger of this.augers) {
+        if (Math.hypot(player.x - auger.x, player.y - auger.y) < 64 && auger.jamTimer <= 0) {
+          auger.jam(2.5);
+          this._spawnRipple(auger.x, auger.y);
+        }
+      }
+    }
+
     if (input.pointer.isDown) {
       if (!this.draggedMirror) {
         for (const mirror of this.heliostats) {
-          if (Math.hypot(input.pointer.x - mirror.x, input.pointer.y - mirror.y) < 34) {
+          if (Math.hypot(px - mirror.x, py - mirror.y) < 34) {
             this.draggedMirror = mirror;
+            this._spawnRipple(mirror.x, mirror.y);
             break;
+          }
+        }
+        if (!this.draggedMirror) {
+          for (const auger of this.augers) {
+            if (Math.hypot(px - auger.x, py - auger.y) < auger.radius + 10 && auger.jamTimer <= 0) {
+              auger.jam(2.5);
+              this._spawnRipple(auger.x, auger.y);
+              break;
+            }
           }
         }
       }
       if (this.draggedMirror) {
-        this.draggedMirror.angle = Math.atan2(
-          input.pointer.y - this.draggedMirror.y,
-          input.pointer.x - this.draggedMirror.x
-        );
+        this.draggedMirror.angle = Math.atan2(py - this.draggedMirror.y, px - this.draggedMirror.x);
       }
     } else {
       this.draggedMirror = null;
