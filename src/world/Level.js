@@ -1,6 +1,7 @@
 import { EnvironmentRenderer } from "./EnvironmentRenderer.js";
 import { TileMap } from "./TileMap.js";
 import { SunlightSystem } from "./SunlightSystem.js";
+import { Collector } from "../entities/Collector.js";
 
 export class Level {
   constructor(width, height) {
@@ -15,7 +16,22 @@ export class Level {
     ];
 
     this.collectors = [
-      { x: 520, y: 168, minX: 460, maxX: 680, speed: 65, dir: 1, radius: 16, isLit: false },
+      new Collector(
+        [
+          { x: 460, y: 168 },
+          { x: 680, y: 168 },
+        ],
+        65
+      ),
+      new Collector(
+        [
+          { x: 504, y: 360 },
+          { x: 696, y: 360 },
+          { x: 696, y: 408 },
+          { x: 504, y: 408 },
+        ],
+        55
+      ),
     ];
 
     this.sunlight = new SunlightSystem(120, 120, 0, 6);
@@ -33,14 +49,7 @@ export class Level {
     }
 
     for (const c of this.collectors) {
-      c.x += c.speed * c.dir * dt;
-      if (c.x >= c.maxX) {
-        c.x = c.maxX;
-        c.dir = -1;
-      } else if (c.x <= c.minX) {
-        c.x = c.minX;
-        c.dir = 1;
-      }
+      c.update(dt);
     }
 
     this.sunlight.update(this.getObstacles(), this.heliostats, this.collectors);
@@ -49,6 +58,11 @@ export class Level {
   draw(ctx) {
     EnvironmentRenderer.drawSkyAndHorizon(ctx, this.width, this.height);
     this.tileMap.draw(ctx);
+
+    for (const c of this.collectors) {
+      c.drawPath(ctx);
+    }
+
     this.sunlight.draw(ctx);
 
     for (const mirror of this.heliostats) {
@@ -56,7 +70,7 @@ export class Level {
     }
 
     for (const c of this.collectors) {
-      this._drawCollector(ctx, c);
+      c.draw(ctx);
     }
   }
 
