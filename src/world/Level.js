@@ -2,6 +2,7 @@ import { EnvironmentRenderer } from "./EnvironmentRenderer.js";
 import { TileMap } from "./TileMap.js";
 import { SunlightSystem } from "./SunlightSystem.js";
 import { Collector } from "../entities/Collector.js";
+import { AugerHopper } from "../entities/AugerHopper.js";
 
 export class Level {
   constructor(width, height) {
@@ -35,6 +36,11 @@ export class Level {
     ];
 
     this.sunlight = new SunlightSystem(120, 120, 0, 6);
+    this.augers = [
+      new AugerHopper(264, 264, 20, 2.2, 2.0, 0),
+      new AugerHopper(552, 264, 20, 2.2, 2.0, 1.8),
+      new AugerHopper(408, 408, 20, 2.0, 2.2, 0.9),
+    ];
     this.activeMirror = null;
     this.draggedMirror = null;
     this._alignmentAwarded = false;
@@ -51,6 +57,18 @@ export class Level {
 
     for (const c of this.collectors) {
       c.update(dt);
+    }
+
+    for (const auger of this.augers) {
+      auger.update(dt);
+      if (player && auger.checkCollision(player)) {
+        player.x = 120;
+        player.y = this.height / 2;
+        player.vx = 0;
+        player.vy = 0;
+        const statusEl = document.getElementById("hud-status");
+        if (statusEl) statusEl.textContent = "Hazard: Auger Hit!";
+      }
     }
 
     this.sunlight.update(this.getObstacles(), this.heliostats, this.collectors);
@@ -70,6 +88,10 @@ export class Level {
 
     for (const c of this.collectors) {
       c.drawPath(ctx);
+    }
+
+    for (const auger of this.augers) {
+      auger.draw(ctx);
     }
 
     this.sunlight.draw(ctx);
