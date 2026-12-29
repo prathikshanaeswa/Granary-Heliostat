@@ -26,8 +26,64 @@ export class Game {
     this.lastTimestamp = 0;
     this.rafId = null;
 
+    this._loadSave();
     this._bindEvents();
     this._bindUI();
+    this._syncLevelSelectUI();
+  }
+
+  _loadSave() {
+    try {
+      const raw = localStorage.getItem("granary_heliostat_save_v1");
+      if (!raw) return;
+      const data = JSON.parse(raw);
+      if (typeof data.unlockedLevel === "number") {
+        this.unlockedLevel = Math.max(1, data.unlockedLevel);
+      }
+      if (Array.isArray(data.completedLevels)) {
+        this.completedLevels = new Set(data.completedLevels);
+      }
+      if (data.settings) {
+        const muted = Boolean(data.settings.muted);
+        const volume = typeof data.settings.volume === "number" ? data.settings.volume : 0.5;
+        sound.setMuted(muted);
+        sound.setVolume(volume);
+
+        const audioEl = document.getElementById("setting-audio");
+        const volEl = document.getElementById("setting-volume");
+        const gridEl = document.getElementById("setting-grid");
+        const motionEl = document.getElementById("setting-motion");
+        if (audioEl) audioEl.checked = !muted;
+        if (volEl) volEl.value = String(Math.round(volume * 100));
+        if (gridEl && typeof data.settings.showGrid === "boolean") gridEl.checked = data.settings.showGrid;
+        if (motionEl && typeof data.settings.reducedMotion === "boolean") motionEl.checked = data.settings.reducedMotion;
+      }
+    } catch {
+      // Ignore corrupted localStorage
+    }
+  }
+
+  _saveProgress() {
+    try {
+      const audioEl = document.getElementById("setting-audio");
+      const volEl = document.getElementById("setting-volume");
+      const gridEl = document.getElementById("setting-grid");
+      const motionEl = document.getElementById("setting-motion");
+
+      const payload = {
+        unlockedLevel: this.unlockedLevel,
+        completedLevels: Array.from(this.completedLevels),
+        settings: {
+          muted: audioEl ? !audioEl.checked : sound.muted,
+          volume: volEl ? Number(volEl.value) / 100 : sound.volume,
+          showGrid: gridEl ? gridEl.checked : true,
+          reducedMotion: motionEl ? motionEl.checked : false,
+        },
+      };
+      localStorage.setItem("granary_heliostat_save_v1", JSON.stringify(payload));
+    } catch {
+      // Ignore storage quota errors
+    }
   }
 
   _bindEvents() {
@@ -110,11 +166,16 @@ export class Game {
 
     document.getElementById("setting-audio")?.addEventListener("change", (e) => {
       sound.setMuted(!e.target.checked);
+      this._saveProgress();
     });
 
     document.getElementById("setting-volume")?.addEventListener("input", (e) => {
       sound.setVolume(Number(e.target.value) / 100);
+      this._saveProgress();
     });
+
+    document.getElementById("setting-grid")?.addEventListener("change", () => this._saveProgress());
+    document.getElementById("setting-motion")?.addEventListener("change", () => this._saveProgress());
 
     document.querySelectorAll("[data-close]").forEach((btn) => {
       btn.addEventListener("click", () => hideModal(btn.dataset.close));
@@ -203,6 +264,7 @@ export class Game {
       sound.playWin();
       this.completedLevels.add(this.currentLevel);
       this.unlockedLevel = Math.max(this.unlockedLevel, Math.min(2, this.currentLevel + 1));
+      this._saveProgress();
       this._syncLevelSelectUI();
       const summary = document.getElementById("complete-summary");
       if (summary) {
