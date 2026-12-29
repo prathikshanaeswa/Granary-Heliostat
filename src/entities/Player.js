@@ -1,5 +1,6 @@
 import { Entity } from "./Entity.js";
 import { clamp } from "../utils/math.js";
+import { sound } from "../core/SoundManager.js";
 
 export class Player extends Entity {
   constructor(x, y) {
@@ -79,6 +80,7 @@ export class Player extends Entity {
       while (this._stepAccum >= this._stepDistance && this.stepsRemaining > 0) {
         this._stepAccum -= this._stepDistance;
         this.stepsRemaining -= 1;
+        sound.playStep();
         this._syncStepsHUD();
       }
     }

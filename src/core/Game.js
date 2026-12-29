@@ -2,6 +2,7 @@ import { Input } from "./Input.js";
 import { Renderer } from "./Renderer.js";
 import { Player } from "../entities/Player.js";
 import { Level } from "../world/Level.js";
+import { sound } from "./SoundManager.js";
 
 export class Game {
   static LOGICAL_WIDTH = 960;
@@ -85,6 +86,14 @@ export class Game {
       mainMenu?.classList.remove("hidden");
     });
 
+    document.getElementById("setting-audio")?.addEventListener("change", (e) => {
+      sound.setMuted(!e.target.checked);
+    });
+
+    document.getElementById("setting-volume")?.addEventListener("input", (e) => {
+      sound.setVolume(Number(e.target.value) / 100);
+    });
+
     document.querySelectorAll("[data-close]").forEach((btn) => {
       btn.addEventListener("click", () => hideModal(btn.dataset.close));
     });
@@ -153,6 +162,7 @@ export class Game {
 
     if (this.level.isComplete) {
       this.state = "won";
+      sound.playWin();
       const summary = document.getElementById("complete-summary");
       if (summary) {
         summary.textContent = `All collectors powered! Steps remaining: ${this.player.stepsRemaining}`;
@@ -160,6 +170,7 @@ export class Game {
       document.getElementById("modal-complete")?.classList.remove("hidden");
     } else if (this.player.stepsRemaining <= 0) {
       this.state = "lost";
+      sound.playLose();
       document.getElementById("modal-failed")?.classList.remove("hidden");
     }
   }

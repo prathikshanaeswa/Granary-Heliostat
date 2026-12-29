@@ -3,6 +3,7 @@ import { TileMap } from "./TileMap.js";
 import { SunlightSystem } from "./SunlightSystem.js";
 import { Collector } from "../entities/Collector.js";
 import { AugerHopper } from "../entities/AugerHopper.js";
+import { sound } from "../core/SoundManager.js";
 
 export class Level {
   constructor(width, height, levelNumber = 1) {
@@ -93,8 +94,7 @@ export class Level {
         player.y = this.height / 2;
         player.vx = 0;
         player.vy = 0;
-        const statusEl = document.getElementById("hud-status");
-        if (statusEl) statusEl.textContent = "Hazard: Auger Hit!";
+        sound.playHazard();
       }
     }
 
@@ -109,6 +109,7 @@ export class Level {
       if (!this._alignmentAwarded && player) {
         this._alignmentAwarded = true;
         player.refundSteps(8);
+        sound.playAlignment();
       }
     } else {
       this.winHoldTimer = Math.max(0, this.winHoldTimer - dt * 0.5);
@@ -245,8 +246,14 @@ export class Level {
 
     if (this.activeMirror) {
       const rotSpeed = 1.8;
-      if (input.isDown("q")) this.activeMirror.angle -= rotSpeed * dt;
-      if (input.isDown("e")) this.activeMirror.angle += rotSpeed * dt;
+      if (input.isDown("q")) {
+        this.activeMirror.angle -= rotSpeed * dt;
+        sound.playMirrorRotate();
+      }
+      if (input.isDown("e")) {
+        this.activeMirror.angle += rotSpeed * dt;
+        sound.playMirrorRotate();
+      }
     }
 
     // Hover detection for mirrors, augers, and collectors
@@ -303,6 +310,7 @@ export class Level {
       }
       if (this.draggedMirror) {
         this.draggedMirror.angle = Math.atan2(py - this.draggedMirror.y, px - this.draggedMirror.x);
+        sound.playMirrorRotate();
       }
     } else {
       this.draggedMirror = null;
