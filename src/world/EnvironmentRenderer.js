@@ -124,10 +124,21 @@ export class EnvironmentRenderer {
     ctx.restore();
   }
 
-  static drawHeliostat(ctx, mirror) {
+  static drawHeliostat(ctx, mirror, isSelected = false) {
     const { x, y, angle } = mirror;
     ctx.save();
     ctx.translate(x, y);
+
+    if (isSelected) {
+      ctx.save();
+      ctx.strokeStyle = "rgba(247, 215, 124, 0.75)";
+      ctx.lineWidth = 1.5;
+      ctx.setLineDash([4, 4]);
+      ctx.beginPath();
+      ctx.arc(0, 0, 28, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.restore();
+    }
 
     // Pedestal
     ctx.fillStyle = "#463524";
@@ -135,27 +146,28 @@ export class EnvironmentRenderer {
     ctx.fillStyle = "#2b2015";
     ctx.fillRect(-12, 16, 24, 5);
 
-    // Subtle reflected light beam
     ctx.save();
     ctx.rotate(angle);
-    const beamGrad = ctx.createLinearGradient(0, 0, 220, 0);
-    beamGrad.addColorStop(0, "rgba(247, 215, 124, 0.28)");
-    beamGrad.addColorStop(1, "rgba(247, 215, 124, 0)");
-    ctx.fillStyle = beamGrad;
-    ctx.beginPath();
-    ctx.moveTo(0, -8);
-    ctx.lineTo(220, -28);
-    ctx.lineTo(220, 28);
-    ctx.lineTo(0, 8);
-    ctx.closePath();
-    ctx.fill();
 
-    // Brass-framed mirror plate
-    ctx.fillStyle = "#f7d77c";
-    ctx.strokeStyle = "#b88735";
+    // Direction normal arrow
+    ctx.strokeStyle = isSelected ? "#fff4cc" : "rgba(247, 215, 124, 0.75)";
     ctx.lineWidth = 2;
-    ctx.fillRect(-4, -18, 8, 36);
-    ctx.strokeRect(-4, -18, 8, 36);
+    ctx.beginPath();
+    ctx.moveTo(4, 0);
+    ctx.lineTo(24, 0);
+    ctx.lineTo(18, -5);
+    ctx.moveTo(24, 0);
+    ctx.lineTo(18, 5);
+    ctx.stroke();
+
+    // Dark bronze backplate & bright reflective front
+    ctx.fillStyle = "#463524";
+    ctx.fillRect(-5, -20, 5, 40);
+    ctx.fillStyle = "#fff4cc";
+    ctx.fillRect(0, -20, 4, 40);
+    ctx.strokeStyle = "#b88735";
+    ctx.lineWidth = 1.5;
+    ctx.strokeRect(-5, -20, 9, 40);
     ctx.restore();
 
     ctx.restore();

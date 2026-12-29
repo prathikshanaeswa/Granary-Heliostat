@@ -19,13 +19,19 @@ export class Level {
     ];
 
     this.sunlight = new SunlightSystem(120, 120, 0, 6);
+    this.activeMirror = null;
+    this.draggedMirror = null;
   }
 
   getObstacles() {
     return this.tileMap.getObstacles();
   }
 
-  update(dt) {
+  update(dt, input, player) {
+    if (input && player) {
+      this._handleMirrorInteraction(dt, input, player);
+    }
+
     for (const c of this.collectors) {
       c.x += c.speed * c.dir * dt;
       if (c.x >= c.maxX) {
@@ -46,11 +52,48 @@ export class Level {
     this.sunlight.draw(ctx);
 
     for (const mirror of this.heliostats) {
-      EnvironmentRenderer.drawHeliostat(ctx, mirror);
+      EnvironmentRenderer.drawHeliostat(ctx, mirror, mirror === this.activeMirror || mirror === this.draggedMirror);
     }
 
     for (const c of this.collectors) {
       this._drawCollector(ctx, c);
+    }
+  }
+
+  _handleMirrorInteraction(dt, input, player) {
+    this.activeMirror = null;
+    let bestDist = 56;
+    for (const mirror of this.heliostats) {
+      const d = Math.hypot(player.x - mirror.x, player.y - mirror.y);
+      if (d < bestDist) {
+        bestDist = d;
+        this.activeMirror = mirror;
+      }
+    }
+
+    if (this.activeMirror) {
+      const rotSpeed = 1.8;
+      if (input.isDown("q")) this.activeMirror.angle -= rotSpeed * dt;
+      if (input.isDown("e")) this.activeMirror.angle += rotSpeed * dt;
+    }
+
+    if (input.pointer.isDown) {
+      if (!this.draggedMirror) {
+        for (const mirror of this.heliostats) {
+          if (Math.hypot(input.pointer.x - mirror.x, input.pointer.y - mirror.y) < 34) {
+            this.draggedMirror = mirror;
+            break;
+          }
+        }
+      }
+      if (this.draggedMirror) {
+        this.draggedMirror.angle = Math.atan2(
+          input.pointer.y - this.draggedMirror.y,
+          input.pointer.x - this.draggedMirror.x
+        );
+      }
+    } else {
+      this.draggedMirror = null;
     }
   }
 

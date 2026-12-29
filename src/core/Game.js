@@ -91,7 +91,7 @@ export class Game {
   }
 
   update(dt) {
-    this.level.update(dt);
+    this.level.update(dt, this.input, this.player);
     this.player.update(dt, this.input, this.level);
   }
 
