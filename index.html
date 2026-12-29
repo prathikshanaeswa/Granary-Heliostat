@@ -17,9 +17,25 @@
         <span class="brand-name">GRANARY HELIOSTAT</span>
       </div>
       <div class="hud-stats">
-        <span id="hud-level">Sector 01</span>
-        <span id="hud-steps">Steps: 25</span>
-        <span id="hud-status">Stealth: Hidden</span>
+        <div class="hud-pill" title="Current Level">
+          <span class="hud-icon" aria-hidden="true">◈</span>
+          <span id="hud-level">Sector 01</span>
+        </div>
+        <div class="hud-pill" title="Remaining Moves">
+          <span class="hud-icon" aria-hidden="true">👣</span>
+          <span id="hud-steps">Steps: 25</span>
+        </div>
+        <div class="hud-pill" title="Collector Status">
+          <span class="hud-icon" aria-hidden="true">☀</span>
+          <span id="hud-collectors">Collectors: 0/1</span>
+        </div>
+        <div class="hud-pill" title="Elapsed Time">
+          <span class="hud-icon" aria-hidden="true">⏱</span>
+          <span id="hud-timer">00:00</span>
+        </div>
+        <div class="hud-pill hud-objective" title="Objective">
+          <span id="hud-objective">Power all collectors</span>
+        </div>
         <button id="btn-hud-menu" class="btn-ghost" type="button">Menu</button>
       </div>
     </header>

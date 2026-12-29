@@ -17,8 +17,9 @@ export class Game {
     this.level = new Level(Game.LOGICAL_WIDTH, Game.LOGICAL_HEIGHT);
     this.player = new Player(120, Game.LOGICAL_HEIGHT / 2);
 
-    this.state = "menu"; // "menu" | "playing" | "paused"
+    this.state = "menu"; // "menu" | "playing" | "paused" | "won" | "lost"
     this.currentLevel = 1;
+    this.elapsedTime = 0;
     this.lastTimestamp = 0;
     this.rafId = null;
 
@@ -118,17 +119,37 @@ export class Game {
 
   loadLevel(levelNum) {
     this.currentLevel = levelNum;
+    this.elapsedTime = 0;
     this.level = new Level(Game.LOGICAL_WIDTH, Game.LOGICAL_HEIGHT, levelNum);
     this.player = new Player(120, Game.LOGICAL_HEIGHT / 2);
     this.player.stepsRemaining = levelNum === 1 ? 25 : 18;
     this.player._syncStepsHUD();
     const hudLevel = document.getElementById("hud-level");
     if (hudLevel) hudLevel.textContent = `Sector 0${levelNum}`;
+    const hudObj = document.getElementById("hud-objective");
+    if (hudObj) {
+      hudObj.textContent = levelNum === 1 ? "Power the collector" : "Power both collectors";
+    }
+    this._syncHUD();
+  }
+
+  _syncHUD() {
+    const litCount = this.level.collectors.filter((c) => c.isPowered).length;
+    const totalCount = this.level.collectors.length;
+    const colEl = document.getElementById("hud-collectors");
+    if (colEl) colEl.textContent = `Collectors: ${litCount}/${totalCount}`;
+
+    const mins = String(Math.floor(this.elapsedTime / 60)).padStart(2, "0");
+    const secs = String(Math.floor(this.elapsedTime % 60)).padStart(2, "0");
+    const timerEl = document.getElementById("hud-timer");
+    if (timerEl) timerEl.textContent = `${mins}:${secs}`;
   }
 
   update(dt) {
+    this.elapsedTime += dt;
     this.level.update(dt, this.input, this.player);
     this.player.update(dt, this.input, this.level);
+    this._syncHUD();
 
     if (this.level.isComplete) {
       this.state = "won";

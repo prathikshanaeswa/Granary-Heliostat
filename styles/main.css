@@ -78,9 +78,32 @@ body {
 .hud-stats {
   display: flex;
   align-items: center;
-  gap: 1.1rem;
+  flex-wrap: wrap;
+  gap: 0.55rem;
+  font-size: 0.82rem;
+  color: var(--text-primary);
+}
+
+.hud-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.28rem 0.65rem;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid var(--border-subtle);
+  white-space: nowrap;
+}
+
+.hud-icon {
+  color: var(--accent-gold);
   font-size: 0.85rem;
-  color: var(--text-muted);
+  line-height: 1;
+}
+
+.hud-objective {
+  color: var(--accent-gold-bright);
+  border-color: rgba(232, 184, 75, 0.35);
 }
 
 .canvas-stage {
