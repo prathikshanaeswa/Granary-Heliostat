@@ -37,6 +37,7 @@ export class Level {
     this.sunlight = new SunlightSystem(120, 120, 0, 6);
     this.activeMirror = null;
     this.draggedMirror = null;
+    this._alignmentAwarded = false;
   }
 
   getObstacles() {
@@ -53,6 +54,14 @@ export class Level {
     }
 
     this.sunlight.update(this.getObstacles(), this.heliostats, this.collectors);
+
+    const allPowered = this.collectors.length > 0 && this.collectors.every((c) => c.isPowered);
+    if (allPowered && !this._alignmentAwarded && player) {
+      this._alignmentAwarded = true;
+      player.refundSteps(8);
+    } else if (!allPowered) {
+      this._alignmentAwarded = false;
+    }
   }
 
   draw(ctx) {

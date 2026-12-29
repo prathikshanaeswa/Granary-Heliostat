@@ -11,11 +11,37 @@ export class Player extends Entity {
     this.facingY = 0;
     this.animTime = 0;
     this.isMoving = false;
+    this.stepsRemaining = 25;
+    this._stepAccum = 0;
+    this._stepDistance = 48; // 1 tile = 1 step
+    this._syncStepsHUD();
+  }
+
+  refundSteps(amount) {
+    this.stepsRemaining += amount;
+    this._syncStepsHUD();
+  }
+
+  _syncStepsHUD() {
+    const el = document.getElementById("hud-steps");
+    if (el) {
+      el.textContent = `Steps: ${this.stepsRemaining}`;
+    }
   }
 
   update(dt, input, level) {
     const move = input.getMovementVector();
-    this.isMoving = move.x !== 0 || move.y !== 0;
+    const wantsMove = move.x !== 0 || move.y !== 0;
+
+    if (this.stepsRemaining <= 0) {
+      this.isMoving = false;
+      this.vx = 0;
+      this.vy = 0;
+      this.animTime += dt;
+      return;
+    }
+
+    this.isMoving = wantsMove;
 
     if (this.isMoving) {
       this.facingX = move.x;
@@ -36,6 +62,9 @@ export class Player extends Entity {
 
     const obstacles = level.getObstacles();
 
+    const prevX = this.x;
+    const prevY = this.y;
+
     // Move & resolve X axis
     this.x = clamp(this.x + this.vx * dt, this.radius, level.width - this.radius);
     this._resolveCollisions(obstacles, "x");
@@ -43,6 +72,16 @@ export class Player extends Entity {
     // Move & resolve Y axis
     this.y = clamp(this.y + this.vy * dt, this.radius, level.height - this.radius);
     this._resolveCollisions(obstacles, "y");
+
+    const movedDist = Math.hypot(this.x - prevX, this.y - prevY);
+    if (movedDist > 0) {
+      this._stepAccum += movedDist;
+      while (this._stepAccum >= this._stepDistance && this.stepsRemaining > 0) {
+        this._stepAccum -= this._stepDistance;
+        this.stepsRemaining -= 1;
+        this._syncStepsHUD();
+      }
+    }
   }
 
   _resolveCollisions(obstacles, axis) {
