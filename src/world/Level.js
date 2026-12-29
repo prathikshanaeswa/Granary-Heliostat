@@ -64,6 +64,9 @@ export class Level {
     this.hoveredItem = null;
     this.feedbackRipples = [];
     this._alignmentAwarded = false;
+    this.winHoldTimer = 0;
+    this.requiredHoldDuration = 1.5;
+    this.isComplete = false;
   }
 
   getObstacles() {
@@ -94,10 +97,17 @@ export class Level {
     this.sunlight.update(this.getObstacles(), this.heliostats, this.collectors);
 
     const allPowered = this.collectors.length > 0 && this.collectors.every((c) => c.isPowered);
-    if (allPowered && !this._alignmentAwarded && player) {
-      this._alignmentAwarded = true;
-      player.refundSteps(8);
-    } else if (!allPowered) {
+    if (allPowered) {
+      this.winHoldTimer += dt;
+      if (this.winHoldTimer >= this.requiredHoldDuration) {
+        this.isComplete = true;
+      }
+      if (!this._alignmentAwarded && player) {
+        this._alignmentAwarded = true;
+        player.refundSteps(8);
+      }
+    } else {
+      this.winHoldTimer = Math.max(0, this.winHoldTimer - dt * 0.5);
       this._alignmentAwarded = false;
     }
   }

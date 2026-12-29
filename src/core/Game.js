@@ -55,6 +55,32 @@ export class Game {
 
     document.getElementById("btn-hud-menu")?.addEventListener("click", () => {
       this.state = "menu";
+      hideModal("modal-complete");
+      hideModal("modal-failed");
+      mainMenu?.classList.remove("hidden");
+    });
+
+    document.getElementById("btn-continue")?.addEventListener("click", () => {
+      hideModal("modal-complete");
+      this.loadLevel(this.currentLevel + 1);
+      this.state = "playing";
+    });
+
+    document.getElementById("btn-retry")?.addEventListener("click", () => {
+      hideModal("modal-failed");
+      this.loadLevel(this.currentLevel);
+      this.state = "playing";
+    });
+
+    document.getElementById("btn-complete-menu")?.addEventListener("click", () => {
+      hideModal("modal-complete");
+      this.state = "menu";
+      mainMenu?.classList.remove("hidden");
+    });
+
+    document.getElementById("btn-failed-menu")?.addEventListener("click", () => {
+      hideModal("modal-failed");
+      this.state = "menu";
       mainMenu?.classList.remove("hidden");
     });
 
@@ -90,9 +116,29 @@ export class Game {
     this.rafId = requestAnimationFrame(loop);
   }
 
+  loadLevel(levelNum) {
+    this.currentLevel = levelNum;
+    this.level = new Level(Game.LOGICAL_WIDTH, Game.LOGICAL_HEIGHT, levelNum);
+    this.player = new Player(120, Game.LOGICAL_HEIGHT / 2);
+    const hudLevel = document.getElementById("hud-level");
+    if (hudLevel) hudLevel.textContent = `Sector 0${levelNum}`;
+  }
+
   update(dt) {
     this.level.update(dt, this.input, this.player);
     this.player.update(dt, this.input, this.level);
+
+    if (this.level.isComplete) {
+      this.state = "won";
+      const summary = document.getElementById("complete-summary");
+      if (summary) {
+        summary.textContent = `All collectors powered! Steps remaining: ${this.player.stepsRemaining}`;
+      }
+      document.getElementById("modal-complete")?.classList.remove("hidden");
+    } else if (this.player.stepsRemaining <= 0) {
+      this.state = "lost";
+      document.getElementById("modal-failed")?.classList.remove("hidden");
+    }
   }
 
   render() {

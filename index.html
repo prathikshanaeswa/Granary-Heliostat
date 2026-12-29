@@ -111,6 +111,33 @@
           </div>
         </div>
       </section>
+
+      <!-- Level Complete Overlay -->
+      <section id="modal-complete" class="overlay-screen hidden" aria-label="Sector Complete">
+        <div class="modal-card menu-card">
+          <div class="menu-emblem" aria-hidden="true"></div>
+          <p class="menu-eyebrow">SECTOR COMPLETE</p>
+          <h2 class="menu-title">Light Restored</h2>
+          <p id="complete-summary" class="menu-subtitle">All collectors powered for the required duration.</p>
+          <div class="menu-actions">
+            <button id="btn-continue" class="btn-primary" type="button">Continue</button>
+            <button id="btn-complete-menu" class="btn-secondary" type="button">Main Menu</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Level Failed Overlay -->
+      <section id="modal-failed" class="overlay-screen hidden" aria-label="Out of Steps">
+        <div class="modal-card menu-card">
+          <p class="menu-eyebrow">MOVEMENT BUDGET DEPLETED</p>
+          <h2 class="menu-title">Out of Steps</h2>
+          <p class="menu-subtitle">You ran out of steps before powering all collectors.</p>
+          <div class="menu-actions">
+            <button id="btn-retry" class="btn-primary" type="button">Retry Sector</button>
+            <button id="btn-failed-menu" class="btn-secondary" type="button">Main Menu</button>
+          </div>
+        </div>
+      </section>
     </main>
 
     <footer class="hud-controls">
