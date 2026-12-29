@@ -1,0 +1,107 @@
+import { Input } from "./Input.js";
+import { Renderer } from "./Renderer.js";
+import { Player } from "../entities/Player.js";
+import { Level } from "../world/Level.js";
+
+export class Game {
+  static LOGICAL_WIDTH = 960;
+  static LOGICAL_HEIGHT = 540;
+
+  constructor(canvas) {
+    this.canvas = canvas;
+    this.canvas.width = Game.LOGICAL_WIDTH;
+    this.canvas.height = Game.LOGICAL_HEIGHT;
+
+    this.input = new Input(canvas);
+    this.renderer = new Renderer(canvas);
+    this.level = new Level(Game.LOGICAL_WIDTH, Game.LOGICAL_HEIGHT);
+    this.player = new Player(120, Game.LOGICAL_HEIGHT / 2);
+
+    this.state = "menu"; // "menu" | "playing" | "paused"
+    this.currentLevel = 1;
+    this.lastTimestamp = 0;
+    this.rafId = null;
+
+    this._bindEvents();
+    this._bindUI();
+  }
+
+  _bindEvents() {
+    window.addEventListener("keydown", (event) => {
+      if (event.key === "p" || event.key === "P" || event.key === "Escape") {
+        if (this.state === "playing") {
+          this.state = "paused";
+        } else if (this.state === "paused") {
+          this.state = "playing";
+        }
+      }
+    });
+  }
+
+  _bindUI() {
+    const mainMenu = document.getElementById("main-menu");
+    const hudLevel = document.getElementById("hud-level");
+    const showModal = (id) => document.getElementById(id)?.classList.remove("hidden");
+    const hideModal = (id) => document.getElementById(id)?.classList.add("hidden");
+
+    document.getElementById("btn-play")?.addEventListener("click", () => {
+      mainMenu?.classList.add("hidden");
+      this.state = "playing";
+    });
+
+    document.getElementById("btn-levels")?.addEventListener("click", () => showModal("modal-levels"));
+    document.getElementById("btn-instructions")?.addEventListener("click", () => showModal("modal-instructions"));
+    document.getElementById("btn-settings")?.addEventListener("click", () => showModal("modal-settings"));
+
+    document.getElementById("btn-hud-menu")?.addEventListener("click", () => {
+      this.state = "menu";
+      mainMenu?.classList.remove("hidden");
+    });
+
+    document.querySelectorAll("[data-close]").forEach((btn) => {
+      btn.addEventListener("click", () => hideModal(btn.dataset.close));
+    });
+
+    document.querySelectorAll(".level-tile:not(:disabled)").forEach((tile) => {
+      tile.addEventListener("click", () => {
+        this.currentLevel = Number(tile.dataset.level);
+        if (hudLevel) hudLevel.textContent = `Sector 0${this.currentLevel}`;
+        hideModal("modal-levels");
+        mainMenu?.classList.add("hidden");
+        this.state = "playing";
+      });
+    });
+  }
+
+  start() {
+    this.lastTimestamp = performance.now();
+    const loop = (timestamp) => {
+      const dt = Math.min((timestamp - this.lastTimestamp) / 1000, 0.05);
+      this.lastTimestamp = timestamp;
+
+      if (this.state === "playing") {
+        this.update(dt);
+      }
+
+      this.render();
+      this.rafId = requestAnimationFrame(loop);
+    };
+
+    this.rafId = requestAnimationFrame(loop);
+  }
+
+  update(dt) {
+    this.level.update(dt);
+    this.player.update(dt, this.input, this.level);
+  }
+
+  render() {
+    this.renderer.clear();
+    this.level.draw(this.renderer.ctx);
+    this.player.draw(this.renderer.ctx);
+
+    if (this.state === "paused") {
+      this.renderer.drawPauseOverlay();
+    }
+  }
+}
