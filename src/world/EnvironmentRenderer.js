@@ -125,7 +125,8 @@ export class EnvironmentRenderer {
   }
 
   static drawHeliostat(ctx, mirror, isSelected = false) {
-    const { x, y, angle } = mirror;
+    const { x, y } = mirror;
+    const angle = mirror.displayAngle !== undefined ? mirror.displayAngle : mirror.angle;
     ctx.save();
     ctx.translate(x, y);
 

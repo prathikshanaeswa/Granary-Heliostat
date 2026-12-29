@@ -5,9 +5,11 @@ export class SunlightSystem {
     this.angle = angle;
     this.maxBounces = maxBounces;
     this.segments = [];
+    this.animTime = 0;
   }
 
-  update(obstacles, mirrors, collectors) {
+  update(obstacles, mirrors, collectors, dt = 0.016) {
+    this.animTime += dt;
     for (const c of collectors) {
       c.isLit = false;
     }
@@ -88,10 +90,11 @@ export class SunlightSystem {
     ctx.fill();
 
     // Light beam segments
+    const pulse = 11 + Math.sin(this.animTime * 4.5) * 1.5;
     for (const seg of this.segments) {
       // Outer golden glow
       ctx.strokeStyle = "rgba(232, 184, 75, 0.28)";
-      ctx.lineWidth = 12;
+      ctx.lineWidth = pulse;
       ctx.lineCap = "round";
       ctx.beginPath();
       ctx.moveTo(seg.x1, seg.y1);

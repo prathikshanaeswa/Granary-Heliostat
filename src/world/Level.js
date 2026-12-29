@@ -77,6 +77,11 @@ export class Level {
       this._handleMirrorInteraction(dt, input, player);
     }
 
+    for (const mirror of this.heliostats) {
+      if (mirror.displayAngle === undefined) mirror.displayAngle = mirror.angle;
+      mirror.displayAngle += (mirror.angle - mirror.displayAngle) * Math.min(1, 16 * dt);
+    }
+
     for (const c of this.collectors) {
       c.update(dt);
     }
@@ -93,7 +98,7 @@ export class Level {
       }
     }
 
-    this.sunlight.update(this.getObstacles(), this.heliostats, this.collectors);
+    this.sunlight.update(this.getObstacles(), this.heliostats, this.collectors, dt);
 
     const allPowered = this.collectors.length > 0 && this.collectors.every((c) => c.isPowered);
     if (allPowered) {
