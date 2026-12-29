@@ -26,6 +26,18 @@ export class Level {
       { x: 350, y: 202, angle: -0.22 },
       { x: 640, y: 282, angle: -2.75 },
     ];
+
+    // Solid obstacles (silos + raised terrace walls)
+    this.obstacles = [
+      ...this.silos.map((s) => ({ x: s.x, y: s.y, w: s.w, h: s.h })),
+      { x: 80, y: 340, w: 320, h: 110 },
+      { x: 520, y: 300, w: 360, h: 150 },
+      { x: 240, y: 220, w: 240, h: 120 },
+    ];
+  }
+
+  getObstacles() {
+    return this.obstacles;
   }
 
   update(_dt) {}
