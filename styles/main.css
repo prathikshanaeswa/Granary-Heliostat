@@ -317,9 +317,44 @@ button {
   color: var(--accent-gold);
 }
 
+.level-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  margin-bottom: 0.25rem;
+}
+
+.level-diff {
+  font-size: 0.68rem;
+  padding: 0.15rem 0.45rem;
+  border-radius: 999px;
+  font-weight: 600;
+}
+
+.diff-easy {
+  background: rgba(232, 184, 75, 0.15);
+  color: var(--accent-gold-bright);
+}
+
+.diff-hard {
+  background: rgba(232, 93, 63, 0.18);
+  color: #f7a072;
+}
+
 .level-name {
-  font-size: 0.9rem;
-  font-weight: 500;
+  font-size: 0.95rem;
+  font-weight: 600;
+}
+
+.level-status {
+  font-size: 0.75rem;
+  color: var(--text-muted);
+  margin-top: 0.2rem;
+}
+
+.level-status.completed {
+  color: #9be09b;
 }
 
 .instruction-list {

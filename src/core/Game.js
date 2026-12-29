@@ -20,6 +20,8 @@ export class Game {
 
     this.state = "menu"; // "menu" | "playing" | "paused" | "won" | "lost"
     this.currentLevel = 1;
+    this.unlockedLevel = 1;
+    this.completedLevels = new Set();
     this.elapsedTime = 0;
     this.lastTimestamp = 0;
     this.rafId = null;
@@ -98,12 +100,13 @@ export class Game {
       btn.addEventListener("click", () => hideModal(btn.dataset.close));
     });
 
-    document.querySelectorAll(".level-tile:not(:disabled)").forEach((tile) => {
+    document.querySelectorAll(".level-tile").forEach((tile) => {
       tile.addEventListener("click", () => {
-        this.currentLevel = Number(tile.dataset.level);
-        if (hudLevel) hudLevel.textContent = `Sector 0${this.currentLevel}`;
+        if (tile.disabled) return;
+        const lvl = Number(tile.dataset.level);
         hideModal("modal-levels");
         mainMenu?.classList.add("hidden");
+        this.loadLevel(lvl);
         this.state = "playing";
       });
     });
@@ -154,6 +157,21 @@ export class Game {
     if (timerEl) timerEl.textContent = `${mins}:${secs}`;
   }
 
+  _syncLevelSelectUI() {
+    document.querySelectorAll(".level-tile").forEach((tile) => {
+      const lvl = Number(tile.dataset.level);
+      const isUnlocked = lvl <= this.unlockedLevel;
+      const isDone = this.completedLevels.has(lvl);
+      tile.disabled = !isUnlocked;
+      tile.classList.toggle("locked", !isUnlocked);
+      const statusEl = document.getElementById(`status-level-${lvl}`);
+      if (statusEl) {
+        statusEl.textContent = isDone ? "Completed ✓ (Replay)" : isUnlocked ? "Unlocked" : "Locked";
+        statusEl.classList.toggle("completed", isDone);
+      }
+    });
+  }
+
   update(dt) {
     this.elapsedTime += dt;
     this.level.update(dt, this.input, this.player);
@@ -163,6 +181,9 @@ export class Game {
     if (this.level.isComplete) {
       this.state = "won";
       sound.playWin();
+      this.completedLevels.add(this.currentLevel);
+      this.unlockedLevel = Math.max(this.unlockedLevel, Math.min(2, this.currentLevel + 1));
+      this._syncLevelSelectUI();
       const summary = document.getElementById("complete-summary");
       if (summary) {
         summary.textContent = `All collectors powered! Steps remaining: ${this.player.stepsRemaining}`;
