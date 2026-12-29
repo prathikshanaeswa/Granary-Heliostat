@@ -120,6 +120,8 @@ export class Game {
     this.currentLevel = levelNum;
     this.level = new Level(Game.LOGICAL_WIDTH, Game.LOGICAL_HEIGHT, levelNum);
     this.player = new Player(120, Game.LOGICAL_HEIGHT / 2);
+    this.player.stepsRemaining = levelNum === 1 ? 25 : 18;
+    this.player._syncStepsHUD();
     const hudLevel = document.getElementById("hud-level");
     if (hudLevel) hudLevel.textContent = `Sector 0${levelNum}`;
   }

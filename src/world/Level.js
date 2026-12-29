@@ -9,7 +9,7 @@ export class Level {
     this.width = width;
     this.height = height;
     this.levelNumber = levelNumber;
-    this.tileMap = new TileMap(48);
+    this.tileMap = new TileMap(48, levelNumber);
 
     if (levelNumber === 1) {
       // Simple Tutorial: 2 mirrors, 1 slow moving collector, no auger hazards
@@ -28,33 +28,32 @@ export class Level {
       ];
       this.augers = [];
     } else {
+      // Level 2: Split lanes, 4 mirrors, dual faster collectors, tighter timing
       this.heliostats = [
-        { x: 360, y: 120, angle: 0.78, length: 44 },
-        { x: 360, y: 312, angle: -0.78, length: 44 },
-        { x: 648, y: 312, angle: -2.35, length: 44 },
+        { x: 432, y: 120, angle: 0.78, length: 42 },
+        { x: 432, y: 384, angle: -0.78, length: 42 },
+        { x: 720, y: 168, angle: 2.35, length: 42 },
+        { x: 720, y: 384, angle: -2.35, length: 42 },
       ];
       this.collectors = [
         new Collector(
           [
-            { x: 460, y: 168 },
-            { x: 680, y: 168 },
+            { x: 480, y: 120 },
+            { x: 672, y: 120 },
           ],
-          65
+          75
         ),
         new Collector(
           [
-            { x: 504, y: 360 },
-            { x: 696, y: 360 },
-            { x: 696, y: 408 },
-            { x: 504, y: 408 },
+            { x: 480, y: 384 },
+            { x: 672, y: 384 },
           ],
-          55
+          70
         ),
       ];
       this.augers = [
-        new AugerHopper(264, 264, 20, 2.2, 2.0, 0),
-        new AugerHopper(552, 264, 20, 2.2, 2.0, 1.8),
-        new AugerHopper(408, 408, 20, 2.0, 2.2, 0.9),
+        new AugerHopper(432, 264, 20, 2.0, 1.6, 0),
+        new AugerHopper(624, 336, 20, 2.0, 1.6, 1.2),
       ];
     }
 
@@ -65,7 +64,7 @@ export class Level {
     this.feedbackRipples = [];
     this._alignmentAwarded = false;
     this.winHoldTimer = 0;
-    this.requiredHoldDuration = 1.5;
+    this.requiredHoldDuration = levelNumber === 1 ? 1.5 : 2.0;
     this.isComplete = false;
   }
 
