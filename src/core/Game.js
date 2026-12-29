@@ -108,6 +108,7 @@ export class Game {
 
     document.getElementById("btn-play")?.addEventListener("click", () => {
       mainMenu?.classList.add("hidden");
+      this.loadLevel(this.currentLevel);
       this.state = "playing";
     });
 
